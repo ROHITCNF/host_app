@@ -1,5 +1,6 @@
 // @ts-check
 import { defineConfig } from '@rspack/cli';
+import { ModuleFederationPlugin } from '@module-federation/enhanced/rspack';
 import { rspack } from '@rspack/core';
 import { ReactRefreshRspackPlugin } from '@rspack/plugin-react-refresh';
 
@@ -8,6 +9,10 @@ const isDev = process.env.NODE_ENV === 'development';
 export default defineConfig({
   entry: {
     main: './src/main.jsx',
+  },
+  output: {
+    publicPath: 'auto',
+    uniqueName: 'host',
   },
   target: ['browserslist:last 2 versions, > 0.2%, not dead, Firefox ESR'],
   resolve: {
@@ -47,9 +52,25 @@ export default defineConfig({
     ],
   },
   plugins: [
+    new ModuleFederationPlugin({
+      name: 'host',
+      remotes: {
+        mfe1: 'mfe1@http://localhost:3001/mf-manifest.json',
+        mfe2: 'mfe2@http://localhost:3002/mf-manifest.json',
+        mfe3: 'mfe3@http://localhost:3003/mf-manifest.json',
+        mfe4: 'mfe4@http://localhost:3004/mf-manifest.json',
+      },
+      shared: {
+        react: { singleton: true },
+        'react-dom': { singleton: true },
+      },
+    }),
     new rspack.HtmlRspackPlugin({
       template: './index.html',
     }),
     isDev && new ReactRefreshRspackPlugin(),
   ],
+  devServer: {
+    port: 3000,
+  },
 });
