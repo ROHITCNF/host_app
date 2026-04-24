@@ -1,29 +1,33 @@
-import { useState } from 'react';
-import reactLogo from './assets/react.svg';
+import { Suspense } from 'react';
+import { MfeErrorBoundary } from './MfeErrorBoundary';
+import { remotes } from './remoteMfes';
 import './App.css';
 
 function App() {
-  const [count, setCount] = useState(0);
-
   return (
-    <div className="App">
-      <div>
-        <a href="https://reactjs.org" target="_blank" rel="noreferrer">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
-      </div>
-      <h1>Rspack + React</h1>
-      <div className="card">
-        <button type="button" onClick={() => setCount((count) => count + 1)}>
-          count is {count}
-        </button>
-        <p>
-          Edit <code>src/App.jsx</code> and save to test HMR
+    <div className="App host-app">
+      <header className="host-header">
+        <h1>Host</h1>
+        <p className="host-subtitle">
+          Remotes: ports 3001–3004. Each must expose <code>./App</code> in Module Federation.
         </p>
+      </header>
+      <div className="mfe-grid">
+        {remotes.map(({ name, port, Component }) => (
+          <section key={name} className="mfe-panel" aria-label={`${name} on port ${port}`}>
+            <h2 className="mfe-panel__title">
+              {name} <span className="mfe-panel__port">localhost:{port}</span>
+            </h2>
+            <MfeErrorBoundary>
+              <Suspense
+                fallback={<div className="mfe-fallback">Loading {name}…</div>}
+              >
+                <Component />
+              </Suspense>
+            </MfeErrorBoundary>
+          </section>
+        ))}
       </div>
-      <p className="read-the-docs">
-        Click on the Rspack and React logos to learn more
-      </p>
     </div>
   );
 }

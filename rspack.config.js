@@ -60,9 +60,10 @@ export default defineConfig({
         mfe3: 'mfe3@http://localhost:3003/mf-manifest.json',
         mfe4: 'mfe4@http://localhost:3004/mf-manifest.json',
       },
+      // eager: true — host entry imports react synchronously; without it, loadShareSync fails (RUNTIME-006). Remotes can keep eager false if they use an async entry boundary.
       shared: {
-        react: { singleton: true },
-        'react-dom': { singleton: true },
+        react: { singleton: true, eager: true },
+        'react-dom': { singleton: true, eager: true },
       },
     }),
     new rspack.HtmlRspackPlugin({
